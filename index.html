@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>سجلها | ما تُنْسَاش - دفتر الديون والالتزامات المالية</title>
+  <meta name="description" content="تطبيق سجلها (Sejelha) - ما تُنْسَاش | دفتر الديون والحسابات المالية للعملاء، متابعة المبالغ المستحقة والمدفوعة بأسلوب مجاني وسريع.">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  
+  <!-- Custom Mobile & Desktop Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Responsive App Viewport Container (Desktop max 900px, Mobile 100% fullscreen) -->
+  <div class="app-viewport">
+    
+    <!-- ==========================================
+         SCREEN 0: AUTHENTICATION SCREEN (تسجيل الدخول / إنشاء حساب)
+         ========================================== -->
+    <section class="spa-screen active" id="authScreen">
+      <div class="auth-screen-container">
+        <div class="auth-card">
+          <div class="auth-logo-box">
+            <i class="fa-solid fa-book-bookmark"></i>
+          </div>
+          <h1 class="auth-app-title">سجلها</h1>
+          <p class="auth-app-subtitle">ما تُنْسَاش | دفتر الديون والالتزامات المالية للعملاء والمحلات</p>
+
+          <!-- Toggle Auth Mode Tabs -->
+          <div class="auth-mode-toggle">
+            <button class="auth-tab-btn active" id="tabLoginBtn" onclick="window.switchAuthMode('login')">تسجيل الدخول</button>
+            <button class="auth-tab-btn" id="tabRegisterBtn" onclick="window.switchAuthMode('register')">إنشاء حساب جديد</button>
+          </div>
+
+          <form id="authForm" novalidate>
+            <!-- Store Name (Only shown in register mode) -->
+            <div class="modal-form-group" id="storeNameGroup" style="display: none;">
+              <label for="authStoreName" class="modal-label">اسم المحل / التجارة *</label>
+              <input type="text" id="authStoreName" class="modal-input" placeholder="مثال: متجر السلام أو سجلها أحمد" autocomplete="off">
+            </div>
+
+            <!-- Phone Number Input -->
+            <div class="modal-form-group">
+              <label for="authPhone" class="modal-label">رقم الهاتف *</label>
+              <input type="tel" id="authPhone" class="modal-input" placeholder="مثال: 01505555808" required autocomplete="tel">
+            </div>
+
+            <!-- Password Input -->
+            <div class="modal-form-group">
+              <label for="authPassword" class="modal-label">كلمة السر *</label>
+              <input type="password" id="authPassword" class="modal-input" placeholder="••••••••" required autocomplete="current-password">
+            </div>
+
+            <button type="submit" class="auth-btn-primary" id="authSubmitBtn">دخول الحساب</button>
+          </form>
+
+          <!-- Quick Offline Login Button -->
+          <button type="button" class="auth-btn-quick" id="quickAuthBtn" onclick="window.signInQuickly()">
+            <i class="fa-solid fa-bolt"></i>
+            <span>دخول سريع / تجريبي (Offline)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SCREEN 1: HOME VIEW (قائمة العملاء - Dashboard)
+         ========================================== -->
+    <section class="spa-screen" id="homeScreen">
+      
+      <!-- Top App Bar -->
+      <header class="top-bar">
+        <div class="user-profile">
+          <div class="store-avatar">
+            <i class="fa-solid fa-store"></i>
+          </div>
+          <div>
+            <h1 class="store-name" id="currentStoreName">سجلها المحل</h1>
+            <div class="sync-dot-badge" id="syncBadge">
+              <span class="dot"></span>
+              <span id="syncStatusText">جاري الاتصال...</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="top-bar-actions">
+          <!-- Privacy Toggle Button (Eye) -->
+          <button class="icon-btn-round" id="privacyToggleBtn" onclick="window.togglePrivacyMode()" title="إخفاء/إظهار المبالغ">
+            <i class="fa-solid fa-eye" id="eyeIcon"></i>
+          </button>
+          
+          <!-- Logout Button -->
+          <button class="icon-btn-round logout-btn" id="logoutBtn" onclick="window.signOutUser()" title="تسجيل الخروج">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Home Summary Card (CreditBook Style) -->
+      <article class="home-summary-card">
+        <div class="summary-columns">
+          <!-- Total Got (أخذت - Green) -->
+          <div class="col-got">
+            <div class="summary-col-title">أخذت (لك)</div>
+            <div class="summary-col-amount" id="totalGotAmount">0.00 د.م</div>
+          </div>
+
+          <div class="summary-divider"></div>
+
+          <!-- Total Gave (أعطيت - Red) -->
+          <div class="col-gave">
+            <div class="summary-col-title">أعطيت (عليك)</div>
+            <div class="summary-col-amount" id="totalGaveAmount">0.00 د.م</div>
+          </div>
+        </div>
+
+        <!-- Quick Actions Banner -->
+        <div class="quick-actions-bar">
+          <button class="quick-action-item" id="quickReportBtn" onclick="window.showActionNotice('جاري إنشاء تقرير كشف الحسابات...')">
+            <i class="fa-solid fa-file-pdf"></i>
+            <span>التقارير</span>
+          </button>
+          <button class="quick-action-item" id="quickCollectBtn" onclick="window.showActionNotice('تحصيل الديون مفعل عبر الشاشة الخضراء')">
+            <i class="fa-solid fa-hand-holding-dollar"></i>
+            <span>تحصيل الديون</span>
+          </button>
+          <button class="quick-action-item" id="quickWhatsappBtn" onclick="window.showActionNotice('يرجى اختيار عميل لمراسلته عبر الواتساب')">
+            <i class="fa-brands fa-whatsapp"></i>
+            <span>تذكير الواتساب</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Customers List Section -->
+      <section class="customers-section">
+        <div class="section-header-title">
+          <span>العملاء (<span id="customerCountVal">0</span>)</span>
+          <!-- Prominent Action Button for "+ إضافة عميل" -->
+          <button class="btn-header-add" id="headerAddCustomerBtn" onclick="window.openAddCustomerModal()">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>إضافة عميل</span>
+          </button>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="search-filter-row">
+          <div class="search-input-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="searchInput" class="search-input-field" placeholder="البحث باسم العميل أو رقم الهاتف...">
+          </div>
+        </div>
+
+        <!-- Customers Dynamic List Container -->
+        <div class="customers-list" id="customersListContainer">
+          <!-- Rendered dynamically by JS -->
+        </div>
+      </section>
+
+      <!-- Floating Action Button (FAB) -->
+      <button class="fab-btn" id="addCustomerFabBtn" onclick="window.openAddCustomerModal()">
+        <i class="fa-solid fa-user-plus"></i>
+        <span>إضافة عميل</span>
+      </button>
+
+      <!-- Fixed Bottom Navigation Bar -->
+      <nav class="bottom-nav">
+        <a href="javascript:void(0)" class="nav-tab active" id="navDebts" onclick="window.switchTab('debts')">
+          <i class="fa-solid fa-book-bookmark"></i>
+          <span>دفتر الديون</span>
+        </a>
+        <a href="javascript:void(0)" class="nav-tab" id="navCash" onclick="window.switchTab('cash')">
+          <i class="fa-solid fa-wallet"></i>
+          <span>دفتر النقدية</span>
+        </a>
+        <a href="javascript:void(0)" class="nav-tab" id="navMore" onclick="window.switchTab('more')">
+          <i class="fa-solid fa-ellipsis"></i>
+          <span>المزيد</span>
+        </a>
+      </nav>
+
+    </section>
+
+
+    <!-- ==========================================
+         SCREEN 2: CUSTOMER DETAILS VIEW (صفحة العميل)
+         ========================================== -->
+    <section class="spa-screen" id="customerDetailScreen">
+      
+      <!-- Customer Detail Header -->
+      <header class="customer-detail-header">
+        <div class="header-right-group">
+          <button class="back-btn" id="backToHomeBtn" onclick="window.navigateToHome()">
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+          <div>
+            <h2 class="customer-header-title" id="detailCustomerName">اسم العميل</h2>
+            <p class="customer-header-subtitle" id="detailCustomerPhone">---</p>
+          </div>
+        </div>
+
+        <div class="top-bar-actions">
+          <button class="icon-btn-round" id="callCustomerBtn" onclick="window.callCustomer()" title="الاتصال بالعميل">
+            <i class="fa-solid fa-phone"></i>
+          </button>
+          <button class="icon-btn-round" id="whatsappCustomerBtn" onclick="window.whatsappCustomer()" title="مراسلة عبر الواتساب">
+            <i class="fa-brands fa-whatsapp"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Customer Net Balance Banner -->
+      <article class="customer-balance-card">
+        <div class="card-net-label" id="detailNetLabel">صافي الرصيد الحالي</div>
+        <div class="card-net-amount" id="detailNetAmount">0.00 د.م</div>
+
+        <div class="quick-customer-actions">
+          <button class="action-circle-btn" id="custNoteBtn" onclick="window.openTransactionModal('gave')">
+            <i class="fa-solid fa-note-sticky"></i>
+            <span>إضافة دين</span>
+          </button>
+          <button class="action-circle-btn" id="custShareBtn" onclick="window.shareCustomer()">
+            <i class="fa-solid fa-share-nodes"></i>
+            <span>مشاركة السجل</span>
+          </button>
+          <button class="action-circle-btn" id="custReportBtn" onclick="window.shareCustomer()">
+            <i class="fa-solid fa-file-invoice"></i>
+            <span>كشف حساب</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Transactions History Timeline -->
+      <section class="transactions-timeline" id="transactionsListContainer">
+        <!-- Dynamic Transactions List -->
+      </section>
+
+      <!-- Fixed Dual Action Buttons at Bottom -->
+      <div class="bottom-dual-actions">
+        <button class="action-btn-large btn-got" id="btnGotAction" onclick="window.openTransactionModal('got')">
+          <i class="fa-solid fa-plus-circle"></i>
+          <span>أخذت (استلام)</span>
+        </button>
+        <button class="action-btn-large btn-gave" id="btnGaveAction" onclick="window.openTransactionModal('gave')">
+          <i class="fa-solid fa-minus-circle"></i>
+          <span>أعطيت (إعطاء)</span>
+        </button>
+      </div>
+
+    </section>
+
+
+    <!-- ==========================================
+         MODAL 1: ADD NEW CUSTOMER MODAL
+         ========================================== -->
+    <div class="modal-backdrop" id="addCustomerModal" onclick="if(event.target===this) window.closeAddCustomerModal()">
+      <div class="drawer-card">
+        <div class="drawer-header">
+          <h3 class="drawer-title">إضافة عميل جديد</h3>
+          <button class="close-drawer-btn" id="closeCustomerModalBtn" onclick="window.closeAddCustomerModal()">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <form id="addCustomerForm">
+          <div class="modal-form-group">
+            <label for="newCustomerName" class="modal-label">اسم العميل *</label>
+            <input type="text" id="newCustomerName" class="modal-input" placeholder="أدخل اسم العميل (مثال: محمد علي)" required autocomplete="off">
+          </div>
+
+          <div class="modal-form-group">
+            <label for="newCustomerPhone" class="modal-label">رقم الهاتف (اختياري)</label>
+            <input type="tel" id="newCustomerPhone" class="modal-input" placeholder="0600000000">
+          </div>
+
+          <button type="submit" class="modal-submit-btn" id="saveCustomerBtn">حفظ العميل</button>
+        </form>
+      </div>
+    </div>
+
+
+    <!-- ==========================================
+         MODAL 2: ADD TRANSACTION MODAL
+         ========================================== -->
+    <div class="modal-backdrop" id="addTransactionModal" onclick="if(event.target===this) window.closeTxModal()">
+      <div class="drawer-card">
+        <div class="drawer-header">
+          <h3 class="drawer-title" id="transactionModalTitle">تسجيل معاملة جديدة</h3>
+          <button class="close-drawer-btn" id="closeTxModalBtn" onclick="window.closeTxModal()">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <form id="addTransactionForm">
+          <input type="hidden" id="txType" value="got">
+
+          <div class="modal-form-group">
+            <label for="txAmount" class="modal-label">المبلغ المالي (بالدرهم) *</label>
+            <input type="number" id="txAmount" class="modal-input" placeholder="0.00" min="0.01" step="0.01" required>
+          </div>
+
+          <div class="modal-form-group">
+            <label for="txNotes" class="modal-label">تفاصيل المعاملة / ملاحظات (اختياري)</label>
+            <input type="text" id="txNotes" class="modal-input" placeholder="اكتب السلعة، رقم الفاتورة، أو بيان..." autocomplete="off">
+          </div>
+
+          <button type="submit" class="modal-submit-btn" id="saveTxBtn">تأكيد وتسجيل المعاملة</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer"></div>
+
+  </div>
+
+  <!-- Firebase Compatibility SDK Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+  <!-- Standard Main App Script -->
+  <script src="app.js"></script>
+</body>
+</html>
