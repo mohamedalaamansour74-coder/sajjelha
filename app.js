@@ -3,21 +3,16 @@
    Phone-Based Firebase Authentication & Multi-tenant Firestore Data Isolation
    ========================================================================== */
 
-// Web Firebase Production Configuration (Client Web SDK Config)
+// Firebase Production Configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyB5QX-CZwNZZHhP4FPsbkp-cGTT0S-yQDM",
-  authDomain: "kanash-20ad0.firebaseapp.com",
-  projectId: "kanash-20ad0",
-  storageBucket: "kanash-20ad0.firebasestorage.app",
-  messagingSenderId: "206295784192",
-  appId: "1:206295784192:web:889a3d8987ce49958c71e5",
-  measurementId: "G-4HFCE0NQJW"
+  apiKey: "AIzaSyC8GHK9rRMx6T4Rbp9cCUlZpDpsjWXX5Ow",
+  authDomain: "kanash-20ad0-e6482.firebaseapp.com",
+  projectId: "kanash-20ad0-e6482",
+  storageBucket: "kanash-20ad0-e6482.firebasestorage.app",
+  messagingSenderId: "917624036668",
+  appId: "1:917624036668:web:64986e165cfd4fd4f31239",
+  measurementId: "G-RDMFDDZFF8"
 };
-
-// Initialize Firebase SDK
-if (typeof firebase !== 'undefined' && !firebase.apps.length) {
-  firebase.initializeApp(firebaseConfig);
-}
 
 // Global Firebase References
 let auth = null;
